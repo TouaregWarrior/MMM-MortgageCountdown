@@ -1,171 +1,95 @@
-//MMM-MortgageCountdown.js:
-
-/* Magic Mirror
- * Module: MMM-MortgageCountdown
- *
- * By TouaregWarrior
- * MIT Licensed.
+/* MagicMirror² module MMM-MortgageCountdown
+ * By TouaregWarrior — MIT Licensed. Version 2.0
  */
-
-
 Module.register("MMM-MortgageCountdown", {
     defaults: {
-        lastPaymentDate: "2030-01-01",   // Anticipated last mortgage payment date
-        nextSwitchDate: "2026-04-01",    // Next deal switch date
-        originalCompletionDate: "2032-01-01",  // Original mortgage completion date
-        updateInterval: 1000 * 60 * 15    // Update every 15 mins (in milliseconds)
+        lastPaymentDate: "2030-01-01",
+        nextSwitchDate: "2026-04-01",
+        originalCompletionDate: "2032-01-01",
+        paymentDay: 1,
+        updateInterval: 900000,
+        paymentsRedThreshold: 100,
+        paymentsYellowThreshold: 50,
+        switchRedThreshold: 6,
+        switchYellowThreshold: 12,
+        redColor: "red",
+        yellowColor: "yellow",
+        greenColor: "green",
+        showCompletionMessage: true,
+        completionMessage: "Scheduled final payment date passed"
     },
-
-    getStyles: function () {
-        return [
-            "MMM-MortgageCountdown.css", // Ensure this is the updated CSS file
-            "https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300&display=swap"  // Load Roboto Condensed font
-        ];
+    getStyles() { return ["MMM-MortgageCountdown.css"]; },
+    parseDate(value) {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+        const d = new Date(value + "T00:00:00Z");
+        return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value ? d : null;
     },
-
-    start: function () {
-        this.totalMonthsRemaining = 0;
-        this.yearsRemaining = 0;
-        this.monthsRemaining = 0;
-
-        this.switchYearsRemaining = 0;
-        this.switchMonthsRemaining = 0;
-
-        this.monthsAhead = 0;
-        this.scheduleStatus = "ahead"; // Default status as "ahead"
-
-        this.calculateTimeRemaining();
-        this.calculateSwitchTimeRemaining();
-        this.calculateMonthsAhead();
-        this.updateDom();
-
-        // Schedule periodic updates every updateInterval (24 hours by default)
-        var self = this;
-        setInterval(function () {
-            self.calculateTimeRemaining();
-            self.calculateSwitchTimeRemaining();
-            self.calculateMonthsAhead();
-            self.updateDom(); // Re-render the module
-        }, this.config.updateInterval);
+    today() {
+        const d = new Date();
+        return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
     },
-
-    calculateTimeRemaining: function () {
-        const currentDate = new Date();
-        const lastPaymentDate = new Date(this.config.lastPaymentDate);
-
-        let totalMonths;
-        totalMonths = (lastPaymentDate.getFullYear() - currentDate.getFullYear()) * 12;
-        totalMonths -= currentDate.getMonth();
-        totalMonths += lastPaymentDate.getMonth();
-
-        if (currentDate.getDate() > 1) {
-            totalMonths--;
-        }
-
-        this.totalMonthsRemaining = totalMonths <= 0 ? 0 : totalMonths;
-        this.yearsRemaining = Math.floor(this.totalMonthsRemaining / 12);
-        this.monthsRemaining = this.totalMonthsRemaining % 12;
+    monthIndex(d) { return d.getUTCFullYear() * 12 + d.getUTCMonth(); },
+    wholeMonths(a, b) {
+        const n = this.monthIndex(b) - this.monthIndex(a);
+        const last = new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth() + 1, 0)).getUTCDate();
+        return Math.max(0, n - Number(b.getUTCDate() < Math.min(a.getUTCDate(), last)));
     },
-
-    calculateSwitchTimeRemaining: function () {
-        const currentDate = new Date();
-        const nextSwitchDate = new Date(this.config.nextSwitchDate);
-
-        let totalSwitchMonths;
-        totalSwitchMonths = (nextSwitchDate.getFullYear() - currentDate.getFullYear()) * 12;
-        totalSwitchMonths -= currentDate.getMonth();
-        totalSwitchMonths += nextSwitchDate.getMonth();
-
-        if (currentDate.getDate() > 1) {
-            totalSwitchMonths--;
-        }
-
-        this.switchYearsRemaining = Math.floor(totalSwitchMonths / 12);
-        this.switchMonthsRemaining = totalSwitchMonths % 12;
+    paymentCount(today, end, day) {
+        if (today > end) return 0;
+        const last = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0)).getUTCDate();
+        const due = Math.min(day, last);
+        const months = this.monthIndex(end) - this.monthIndex(today);
+        // Final payment is explicitly scheduled on end, not the recurring payment day.
+        return months === 0 ? 1 : months + 1 - Number(today.getUTCDate() > due);
     },
-
-    calculateMonthsAhead: function () {
-        const currentDate = new Date();
-        const originalCompletionDate = new Date(this.config.originalCompletionDate);
-        const lastPaymentDate = new Date(this.config.lastPaymentDate);
-
-        let originalMonthsRemaining;
-        originalMonthsRemaining = (originalCompletionDate.getFullYear() - currentDate.getFullYear()) * 12;
-        originalMonthsRemaining -= currentDate.getMonth();
-        originalMonthsRemaining += originalCompletionDate.getMonth();
-
-        if (currentDate.getDate() > 1) {
-            originalMonthsRemaining--;
-        }
-
-        let newMonthsRemaining;
-        newMonthsRemaining = (lastPaymentDate.getFullYear() - currentDate.getFullYear()) * 12;
-        newMonthsRemaining -= currentDate.getMonth();
-        newMonthsRemaining += lastPaymentDate.getMonth();
-
-        if (currentDate.getDate() > 1) {
-            newMonthsRemaining--;
-        }
-
-        this.monthsAhead = originalMonthsRemaining - newMonthsRemaining;
-
-        if (this.monthsAhead >= 0) {
-            this.scheduleStatus = "ahead";
-        } else {
-            this.scheduleStatus = "behind";
-            this.monthsAhead = Math.abs(this.monthsAhead);
-        }
+    settings() {
+        const c = this.config;
+        const integer = (key, min, max) => Number.isInteger(c[key]) && c[key] >= min && c[key] <= max ? c[key] : this.defaults[key];
+        let pr = integer("paymentsRedThreshold", 1, 100000), py = integer("paymentsYellowThreshold", 0, 99999);
+        let sr = integer("switchRedThreshold", 0, 99999), sy = integer("switchYellowThreshold", 1, 100000);
+        if (py >= pr) { pr = 100; py = 50; }
+        if (sr >= sy) { sr = 6; sy = 12; }
+        return { day: integer("paymentDay", 1, 31), interval: integer("updateInterval", 1000, 2147483647), pr, py, sr, sy };
     },
-
-    getDom: function () {
-        const wrapper = document.createElement("div");
-
-        let paymentsColorClass;
-        if (this.totalMonthsRemaining > 100) {
-            paymentsColorClass = "red-text";
-        } else if (this.totalMonthsRemaining >= 50 && this.totalMonthsRemaining <= 99) {
-            paymentsColorClass = "yellow-text";
-        } else {
-            paymentsColorClass = "green-text";
+    start() { this.resume(); },
+    suspend() { clearTimeout(this.refreshTimer); this.refreshTimer = null; },
+    resume() { this.suspend(); this.updateDom(); this.scheduleRefresh(); },
+    scheduleRefresh() {
+        const now = new Date(), midnight = new Date(now);
+        midnight.setHours(24, 0, 0, 0);
+        this.refreshTimer = setTimeout(() => { this.updateDom(); this.scheduleRefresh(); }, Math.min(this.settings().interval, midnight - now + 50));
+    },
+    rows(today = this.today()) {
+        const c = this.config, s = this.settings();
+        const end = this.parseDate(c.lastPaymentDate), next = this.parseDate(c.nextSwitchDate), original = this.parseDate(c.originalCompletionDate);
+        const count = end ? this.paymentCount(today, end, s.day) : null;
+        const months = next ? this.wholeMonths(today, next) : null;
+        const delta = end && original ? this.monthIndex(original) - this.monthIndex(end) : null;
+        const status = end && original ? Math.sign(original - end) : null;
+        const payment = count === null ? ["Payments remaining:", "Invalid date", "red"] : ["Payments remaining:", String(count), count >= s.pr ? "red" : count >= s.py ? "yellow" : "green"];
+        const deal = !next ? ["Months to next switch:", "Invalid date", "red"] : ["Months to next switch:", next < today ? "Deal expired" : +next === +today ? "Due today" : String(months), months <= s.sr ? "red" : months <= s.sy ? "yellow" : "green"];
+        const schedule = status === null ? ["Schedule:", "Invalid date", "red"] : status === 0 ? ["Schedule:", "On schedule", "neutral"] : [status > 0 ? "Paying off early by (months):" : "Payoff behind by (months):", String(Math.abs(delta)), status > 0 ? "green" : "red"];
+        return { rows: [payment, deal, schedule], complete: end && today > end };
+    },
+    getDom() {
+        const wrapper = document.createElement("div"); wrapper.className = "mortgage-countdown";
+        const result = this.rows();
+        const table = document.createElement("table"); table.className = "mortgage-table";
+        for (const [label, value, color] of result.rows) {
+            const row = table.insertRow();
+            row.insertCell().textContent = label;
+            const cell = row.insertCell(); cell.textContent = value; cell.className = "mortgage-value mortgage-" + color;
+            if (color !== "neutral") {
+                const custom = this.config[color + "Color"];
+                if (typeof custom === "string" && CSS.supports("color", custom)) cell.style.color = custom;
+            }
         }
-
-        const monthsToNextSwitch = this.switchYearsRemaining * 12 + this.switchMonthsRemaining;
-        let switchColorClass;
-        if (monthsToNextSwitch < 6) {
-            switchColorClass = "red-text";
-        } else if (monthsToNextSwitch >= 7 && monthsToNextSwitch <= 12) {
-            switchColorClass = "yellow-text";
-        } else {
-            switchColorClass = "green-text";
+        wrapper.appendChild(table);
+        if (result.complete && this.config.showCompletionMessage === true) {
+            const message = document.createElement("div"); message.className = "mortgage-complete";
+            message.textContent = typeof this.config.completionMessage === "string" ? this.config.completionMessage : this.defaults.completionMessage;
+            wrapper.appendChild(message);
         }
-
-        const aheadColorClass = this.scheduleStatus === "ahead" ? "green-text" : "red-text";
-
-        // Update the wording to reflect whether ahead or behind
-        let scheduleLabel = this.scheduleStatus === "ahead" 
-            ? "Paying off early by (months):" 
-            : "Payoff behind by (months):";
-
-        wrapper.innerHTML = `
-            <table class="mortgage-table">
-                <tr>
-                    <td>Payments remaining:</td>
-                    <td style="width: 20px;"></td>
-                    <td class="${paymentsColorClass}">${this.totalMonthsRemaining}</td>
-                </tr>
-                <tr>
-                    <td>Months to next switch:</td>
-                    <td style="width: 20px;"></td>
-                    <td class="${switchColorClass}">${monthsToNextSwitch}</td>
-                </tr>
-                <tr>
-                    <td>${scheduleLabel}</td>
-                    <td style="width: 20px;"></td>
-                    <td class="${aheadColorClass}">${this.monthsAhead}</td>
-                </tr>
-            </table>
-        `;
-
         return wrapper;
     }
 });
