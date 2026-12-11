@@ -1,15 +1,28 @@
 {
   "name": "mmm-mortgagecountdown",
   "version": "1.0.0",
-  "description": "",
+  "author": "TouaregWarrior",
+  "description": "Displays mortgage repayment information on MagicMirror².",
+  "keywords": [
+    "mortgage",
+    "countdown",
+    "finance",
+    "repayments"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/TouaregWarrior/MMM-MortgageCountdown",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TouaregWarrior/MMM-MortgageCountdown.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TouaregWarrior/MMM-MortgageCountdown/issues"
+  },
   "main": "MMM-MortgageCountdown.js",
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.8.0",
