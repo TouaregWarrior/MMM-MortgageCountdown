@@ -50,6 +50,7 @@ To use this module, add the following configuration block to the modules array i
     module: "MMM-MortgageCountdown",
     position: "top_right",
     config: {
+        width: "450px",
         lastPaymentDate: "2033-01-01",
         nextSwitchDate: "2027-01-01",
         originalCompletionDate: "2038-08-30",
@@ -64,6 +65,7 @@ Set the three dates to your own circumstances, using YYYY-MM-DD. Keep the origin
 
 | Option | Default | Description |
 |---|---|---|
+| `width` | `"450px"` | Module and header width in pixels. Accepts `400` or `"400px"`. Limited to the available column width. |
 | `lastPaymentDate` | `2030-01-01` | Anticipated final payment date |
 | `nextSwitchDate` | `2026-04-01` | Deal expiry or planned switch date |
 | `originalCompletionDate` | `2032-01-01` | Original payoff date |
@@ -88,6 +90,7 @@ The dates below are illustrative; replace them with your own. All other values u
     module: "MMM-MortgageCountdown",
     position: "top_right",
     config: {
+        width: "450px",
         lastPaymentDate: "2033-01-01",
         nextSwitchDate: "2027-01-01",
         originalCompletionDate: "2038-08-30",
@@ -121,15 +124,18 @@ The completion message indicates that the configured date has passed, not that t
 | Payment count differs from expectations | Check the configured payment day and final payment date. The count includes today's scheduled payment. |
 | Layout changes after upgrading from v1 | Review the CSS migration instructions in Updating. |
 
-## Project Information
-
-- [Changelog](CHANGELOG.md)
-- Licence: MIT — TouaregWarrior.
-
-## Support Development
+## Support
 
 If you find this module useful, please consider buying me a coffee to support its continued development.
 
 All my MagicMirror modules are developed and maintained in my spare time. Your support is greatly appreciated.
 
 [![Buy Me a Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/touaregwarrior)
+
+## License
+
+[MIT](LICENSE) © TouaregWarrior
+
+## Changelog
+
+[View changes](CHANGELOG.md)

@@ -1,8 +1,8 @@
 {
   "name": "mmm-mortgagecountdown",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "author": "TouaregWarrior",
-  "description": "Displays mortgage repayment information on MagicMirror².",
+  "description": "Displays mortgage repayment information on MagicMirror\u00b2.",
   "keywords": [
     "mortgage",
     "countdown",

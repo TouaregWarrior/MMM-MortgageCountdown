@@ -1,7 +1,7 @@
-.mortgage-countdown { font-family: 'Roboto Condensed', sans-serif; font-weight: 300; font-size: 20px; line-height: 1.2; text-align: left; }
-.mortgage-countdown .mortgage-table { width: 100%; border-collapse: collapse; }
-.mortgage-countdown .mortgage-table td { padding: 3px 0; vertical-align: top; overflow-wrap: anywhere; }
-.mortgage-countdown .mortgage-table .mortgage-value { padding-left: 20px; text-align: right; white-space: nowrap; }
+.mortgage-countdown { font-family: 'Roboto Condensed', sans-serif; font-weight: 300; font-size: 18px; font-variant-numeric: tabular-nums; line-height: 1.2; text-align: left; }
+.mortgage-countdown .mortgage-table { width: 100%; font: inherit; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+.mortgage-countdown .mortgage-table td { font: inherit; font-variant-numeric: tabular-nums; padding: 3px 0; vertical-align: top; overflow-wrap: anywhere; }
+.mortgage-countdown .mortgage-table .mortgage-value { padding-left: 20px; text-align: right; white-space: normal; }
 .mortgage-countdown .mortgage-red { color: red; }
 .mortgage-countdown .mortgage-yellow { color: yellow; }
 .mortgage-countdown .mortgage-green, .mortgage-countdown .mortgage-complete { color: green; }

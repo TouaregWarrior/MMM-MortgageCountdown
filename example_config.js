@@ -1,13 +1,25 @@
-Use this as the example in your MagicMirror config.js
-
-
-	{
-    		module: "MMM-MortgageCountdown",
-    		position: "top_right",  // Choose your preferred position
-                header: "Mortgage Progress",
-    		config: {
-        		lastPaymentDate: "2033-01-01",         // Your last mortgage payment date
-        		nextSwitchDate: "2027-01-01",          // Set your next switch date
-			originalCompletionDate: "2038-08-30",  // Original mortgage completion date
-    		}
-	},
+module.exports = {
+  modules: [
+{
+    module: "MMM-MortgageCountdown",
+    position: "top_right",
+    config: {
+        width: "450px",
+        lastPaymentDate: "2033-01-01",
+        nextSwitchDate: "2027-01-01",
+        originalCompletionDate: "2038-08-30",
+        paymentDay: 1,
+        updateInterval: 900000,
+        paymentsRedThreshold: 100,
+        paymentsYellowThreshold: 50,
+        switchRedThreshold: 6,
+        switchYellowThreshold: 12,
+        redColor: "red",
+        yellowColor: "yellow",
+        greenColor: "green",
+        showCompletionMessage: true,
+        completionMessage: "Scheduled final payment date passed"
+    }
+},
+  ]
+};

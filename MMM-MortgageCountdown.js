@@ -1,8 +1,9 @@
 /* MagicMirror² module MMM-MortgageCountdown
- * By TouaregWarrior — MIT Licensed. Version 2.0
+ * By TouaregWarrior — MIT Licensed. Version 2.1.0
  */
 Module.register("MMM-MortgageCountdown", {
     defaults: {
+        width: "450px",
         lastPaymentDate: "2030-01-01",
         nextSwitchDate: "2026-04-01",
         originalCompletionDate: "2032-01-01",
@@ -73,6 +74,16 @@ Module.register("MMM-MortgageCountdown", {
     },
     getDom() {
         const wrapper = document.createElement("div"); wrapper.className = "mortgage-countdown";
+        const raw = String(this.config.width ?? "").trim();
+        const pixels = parseFloat(raw);
+        const width = /^\d+(?:\.\d+)?(?:px)?$/i.test(raw) && Number.isFinite(pixels) && pixels > 0
+            ? pixels + "px" : this.defaults.width;
+        const applyWidth = host => {
+            if (host) Object.assign(host.style, { width, maxWidth: "100%" });
+        };
+        applyWidth(wrapper);
+        applyWidth(document.getElementById(this.identifier));
+        requestAnimationFrame(() => applyWidth(wrapper.closest(".module")));
         const result = this.rows();
         const table = document.createElement("table"); table.className = "mortgage-table";
         for (const [label, value, color] of result.rows) {

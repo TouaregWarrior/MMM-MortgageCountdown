@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.0] - 2026-12-12
+
+### Added
+- Configurable width for the header and countdown, defaulting to 450px.
+
+### Changed
+- Matched OctoGo’s 18px light Roboto Condensed text and allowed long values to wrap in narrow columns.
+
 ## [2.0.0] - 2026-12-08
 
 ### Added
